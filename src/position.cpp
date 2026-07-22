@@ -843,15 +843,19 @@ void Position::do_move(Move                      m,
     auto& dts  = dirties.dirtyThreats;
     auto& dp   = dirties.dirtyPiece;
 
-    dpps.before[WHITE] = pieces(WHITE, PAWN);
-    dpps.before[BLACK] = pieces(BLACK, PAWN);
-
     Color  us       = sideToMove;
     Color  them     = ~us;
     Square from     = m.from_sq();
     Square to       = m.to_sq();
     Piece  pc       = piece_on(from);
     Piece  captured = m.type_of() == EN_PASSANT ? make_piece(them, PAWN) : piece_on(to);
+
+    const bool pawnsChanged = type_of(pc) == PAWN || type_of(captured) == PAWN;
+    if (pawnsChanged)
+    {
+        dpps.before[WHITE] = pieces(WHITE, PAWN);
+        dpps.before[BLACK] = pieces(BLACK, PAWN);
+    }
 
     dp.pc     = pc;
     dp.from   = from;
@@ -1071,8 +1075,11 @@ void Position::do_move(Move                      m,
 
     assert(pos_is_ok());
 
-    dpps.after[WHITE] = pieces(WHITE, PAWN);
-    dpps.after[BLACK] = pieces(BLACK, PAWN);
+    if (pawnsChanged)
+    {
+        dpps.after[WHITE] = pieces(WHITE, PAWN);
+        dpps.after[BLACK] = pieces(BLACK, PAWN);
+    }
 
     assert(dp.pc != NO_PIECE);
     assert(!(bool(captured) || m.type_of() == CASTLING) ^ (dp.remove_sq != SQ_NONE));
