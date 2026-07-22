@@ -220,10 +220,11 @@ ExtMove* MovePicker::score(const MoveList<Type>& ml) {
         const Piece     pc            = pos.moved_piece(m);
         const PieceType pt            = type_of(pc);
         const Piece     capturedPiece = pos.piece_on(to);
+        const Value     capturedValue =
+          m.type_of() == EN_PASSANT ? PawnValue : PieceValue[capturedPiece];
 
         if constexpr (Type == CAPTURES)
-            m.value = (*captureHistory)[pc][to][type_of(capturedPiece)]
-                    + 7 * int(PieceValue[capturedPiece]);
+            m.value = (*captureHistory)[pc][to][type_of(capturedPiece)] + 7 * int(capturedValue);
 
         else if constexpr (Type == QUIETS)
         {
@@ -252,7 +253,7 @@ ExtMove* MovePicker::score(const MoveList<Type>& ml) {
         else  // Type == EVASIONS
         {
             if (pos.capture_stage(m))
-                m.value = PieceValue[capturedPiece] + (1 << 28);
+                m.value = capturedValue + (1 << 28);
             else
                 m.value = (*mainHistory)[us][m.raw()] + (*continuationHistory[0])[pc][to];
         }
